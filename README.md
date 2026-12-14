@@ -28,8 +28,7 @@ Follow the [installation guide](https://docs.n8n.io/integrations/community-nodes
 | Mobile Number | Singapore number starting with 8 or 9, with or without `+65` |
 | VPA | For example `+6591234567#GRAB` |
 | Amount (SGD) | 0.01 to 999,999.99. The payer cannot change it. |
-| Reference | Optional, letters and numbers only, max 25 characters. Shown on the payment. |
-| Options | Expiry (1 to 24 hours, or never; default 24 hours), QR colour, QR size (200, 300 or 400 px), whether to include the image, and the binary field name |
+| Options | Reference (letters and numbers only, max 25 characters, shown on the payment), expiry (1 to 24 hours, or never; default 24 hours), QR colour, QR size (200, 300 or 400 px), whether to include the image, and the binary field name |
 
 **Output**
 
@@ -48,7 +47,7 @@ The credential test calls `GET /api/v1/usage`, which checks the key without usin
 
 Example workflows:
 
-- **Order → QR → email.** Trigger on a new order (WooCommerce, Shopify, Google Sheets), set Amount to the order total and Reference to the order number. Then attach the `data` binary in a Gmail or Send Email node.
+- **Order → QR → email.** Trigger on a new order (WooCommerce, Shopify, Google Sheets), set Amount to the order total and add the Reference option with the order number. Then attach the `data` binary in a Gmail or Send Email node.
 - **Chat bot.** A Telegram Trigger parses an amount, SGPayNowQR generates the QR, and Telegram **Send Photo** sends it back with binary field `data`.
 - **AI Agent tool.** Add **SGPayNowQR Tool** to an AI Agent, so it can generate a QR when asked, for example "make a $25 PayNow QR for invoice INV042". Agents can't pass images, so the agent replies with `image_url`, a link to the QR code image.
 

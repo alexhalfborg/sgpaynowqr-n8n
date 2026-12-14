@@ -6,9 +6,8 @@ import type {
 	INodeType,
 	INodeTypeDescription,
 	JsonObject,
-	NodeConnectionType,
 } from 'n8n-workflow';
-import { NodeApiError, NodeOperationError } from 'n8n-workflow';
+import { NodeApiError, NodeConnectionTypes, NodeOperationError } from 'n8n-workflow';
 import { qrCodeFields, qrCodeOperations } from './QrCodeDescription';
 import {
 	buildGenerateBody,
@@ -22,10 +21,10 @@ import {
 	type PaymentType,
 } from './GenericFunctions';
 
-// Plain 'main' rather than NodeConnectionTypes.Main: n8n resolves n8n-workflow from
-// ~/.n8n/nodes/node_modules when a copy is there, and copies older than 1.90 left by
-// other community packages don't export NodeConnectionTypes, so the class can't load.
-const MAIN: NodeConnectionType = 'main';
+// Falls back to 'main' because n8n resolves n8n-workflow from ~/.n8n/nodes/node_modules
+// when a copy is there, and copies older than 1.90 left by other community packages don't
+// export NodeConnectionTypes. Without the fallback the class can't load on those instances.
+const MAIN = NodeConnectionTypes?.Main ?? 'main';
 
 // Programmatic rather than declarative: the API returns the QR image as base64
 // inside JSON, and the node turns it into n8n binary data so it can go straight
@@ -38,17 +37,14 @@ export class SgPayNowQr implements INodeType {
 		group: ['transform'],
 		version: 1,
 		subtitle: '={{$parameter["operation"] + ": " + $parameter["resource"]}}',
-		description: 'Generate Singapore PayNow QR codes with a fixed amount and reference',
+		// Also the starting text of the AI tool's manual description. Tools only pass JSON back
+		// to the model, never binary data, so it points agents at image_url.
+		description:
+			'Generate Singapore PayNow QR codes for a fixed amount. The result includes image_url, a link to the QR code image to give to the payer.',
 		defaults: {
 			name: 'SGPayNowQR',
 		},
-		// Tools only pass JSON back to the model, never binary data, so point the agent at image_url
-		usableAsTool: {
-			replacements: {
-				description:
-					'Generate a Singapore PayNow QR code for a fixed amount. The result includes image_url, a link to the QR code image: always give that link to the user so they can open and scan it.',
-			},
-		},
+		usableAsTool: true,
 		inputs: [MAIN],
 		outputs: [MAIN],
 		credentials: [
@@ -100,7 +96,6 @@ export class SgPayNowQr implements INodeType {
 				const input: GenerateInput = {
 					paymentType,
 					amount: this.getNodeParameter('amount', i) as number,
-					reference: this.getNodeParameter('reference', i, '') as string,
 					options: this.getNodeParameter('options', i, {}) as GenerateInput['options'],
 				};
 				if (paymentType === 'uen') {

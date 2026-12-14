@@ -105,16 +105,6 @@ export const qrCodeFields: INodeProperties[] = [
 		description: 'Amount the payer must pay. The payer cannot change it in their banking app.',
 	},
 	{
-		displayName: 'Reference',
-		name: 'reference',
-		type: 'string',
-		displayOptions: { show: showForGenerate },
-		default: '',
-		placeholder: 'INV001',
-		description:
-			'Reference shown on the payment, such as an order or invoice number. Letters and numbers only, max 25 characters. Use it to match incoming payments to orders.',
-	},
-	{
 		displayName: 'Options',
 		name: 'options',
 		type: 'collection',
@@ -170,6 +160,15 @@ export const qrCodeFields: INodeProperties[] = [
 				],
 				default: 300,
 				description: 'Width and height of the QR code image',
+			},
+			{
+				displayName: 'Reference',
+				name: 'reference',
+				type: 'string',
+				default: '',
+				placeholder: 'INV001',
+				description:
+					'Reference shown on the payment, such as an order or invoice number. Letters and numbers only, max 25 characters. Use it to match incoming payments to orders.',
 			},
 		],
 	},

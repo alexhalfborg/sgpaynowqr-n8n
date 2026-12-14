@@ -12,8 +12,8 @@ export interface GenerateInput {
 	mobileNumber?: string;
 	vpa?: string;
 	amount: number;
-	reference?: string;
 	options: {
+		reference?: string;
 		expiry?: string;
 		qrColor?: string;
 		qrSize?: number;
@@ -82,7 +82,7 @@ export function buildGenerateBody(input: GenerateInput): GenerateRequestBody {
 		body.vpa = compact(input.vpa);
 	}
 
-	const reference = compact(input.reference);
+	const reference = compact(input.options.reference);
 	if (reference) body.reference = reference;
 
 	const { expiry, qrColor, qrSize } = input.options;

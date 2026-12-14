@@ -15,8 +15,13 @@ describe('buildGenerateBody', () => {
 			uen: ' 201234567k ',
 			merchantName: '  ACME PTE LTD ',
 			amount: 12.5,
-			reference: 'INV 001',
-			options: { expiry: '1h', qrColor: '#112233', qrSize: 400, includeImage: false },
+			options: {
+				reference: 'INV 001',
+				expiry: '1h',
+				qrColor: '#112233',
+				qrSize: 400,
+				includeImage: false,
+			},
 		});
 
 		expect(body).toEqual({
@@ -37,8 +42,7 @@ describe('buildGenerateBody', () => {
 			paymentType: 'mobile',
 			mobileNumber: '9123 4567',
 			amount: 5,
-			reference: '',
-			options: {},
+			options: { reference: '' },
 		});
 
 		expect(body).toEqual({
@@ -170,8 +174,7 @@ const uenParams: IDataObject = {
 	uen: '201234567K',
 	merchantName: 'ACME PTE LTD',
 	amount: 12.5,
-	reference: 'INV001',
-	options: {},
+	options: { reference: 'INV001' },
 };
 
 describe('SgPayNowQr.execute', () => {
@@ -186,7 +189,12 @@ describe('SgPayNowQr.execute', () => {
 		expect(credentialName).toBe('sgPayNowQrApi');
 		expect(options.method).toBe('POST');
 		expect(options.url).toBe('https://developers.sgpaynowqr.com/api/v1/generate');
-		expect(options.body).toMatchObject({ payment_type: 'uen', uen: '201234567K', amount: 12.5 });
+		expect(options.body).toMatchObject({
+			payment_type: 'uen',
+			uen: '201234567K',
+			amount: 12.5,
+			reference: 'INV001',
+		});
 
 		expect(item.json).toMatchObject({
 			qr_string: '000201010212...6304ABCD',
@@ -205,7 +213,7 @@ describe('SgPayNowQr.execute', () => {
 
 	it('uses a custom binary field name and skips binary when there is no image', async () => {
 		const withField = makeContext(
-			{ ...uenParams, options: { binaryPropertyName: 'qr' } },
+			{ ...uenParams, options: { reference: 'INV001', binaryPropertyName: 'qr' } },
 			successResponse(),
 		);
 		const [[item]] = await node.execute.call(withField.context);
