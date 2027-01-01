@@ -15,7 +15,9 @@ Give it a UEN, mobile number or VPA, an amount and a reference. It returns the P
 
 ## Installation
 
-Follow the [installation guide](https://docs.n8n.io/integrations/community-nodes/installation/) in the n8n community nodes documentation. In short: **Settings → Community Nodes → Install** and enter `n8n-nodes-sgpaynowqr`.
+This node is verified by n8n, so it works on n8n Cloud and self-hosted n8n. An instance owner or admin can install it from the canvas: open the nodes panel, search for **SGPayNowQR**, select it under **More from the community** and click **Install**.
+
+If it doesn't show up on n8n Cloud, check that verified community nodes are turned on in your [Admin Panel](https://app.n8n.cloud/dashboard), then restart the instance. On self-hosted n8n you can also go to **Settings → Community Nodes → Install** and enter `n8n-nodes-sgpaynowqr`. See n8n's [installation guide](https://docs.n8n.io/integrations/community-nodes/installation/) for details.
 
 ## Operations
 
