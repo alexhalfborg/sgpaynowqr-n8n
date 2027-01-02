@@ -1,10 +1,11 @@
 import { describe, expect, it, vi } from 'vitest';
 import type { IDataObject, IExecuteFunctions, IHttpRequestOptions } from 'n8n-workflow';
-import { NodeApiError } from 'n8n-workflow';
+import { NodeApiError, NodeOperationError } from 'n8n-workflow';
 import { SgPayNowQr } from '../nodes/SgPayNowQr/SgPayNowQr.node';
 import {
 	buildGenerateBody,
 	describeApiError,
+	parseAmount,
 	qrFileName,
 } from '../nodes/SgPayNowQr/GenericFunctions';
 
@@ -64,6 +65,32 @@ describe('buildGenerateBody', () => {
 		expect(body.vpa).toBe('+6591234567#GRAB');
 		expect(body.uen).toBeUndefined();
 		expect(body.mobile_number).toBeUndefined();
+	});
+});
+
+describe('parseAmount', () => {
+	it('keeps numbers as they are', () => {
+		expect(parseAmount(12.5)).toBe(12.5);
+		expect(parseAmount(0)).toBe(0);
+	});
+
+	it('converts amounts sent as text', () => {
+		expect(parseAmount('12.50')).toBe(12.5);
+		expect(parseAmount(' 45 ')).toBe(45);
+		expect(parseAmount('.5')).toBe(0.5);
+	});
+
+	it.each(['', '  ', '1,250.00', '$5', 'S$5', '12.50 SGD', '1e3', '0x10', 'abc', '-5'])(
+		'refuses to guess at %j',
+		(value) => {
+			expect(parseAmount(value)).toBeUndefined();
+		},
+	);
+
+	it('refuses values that are not text or a number', () => {
+		for (const value of [undefined, null, NaN, Infinity, true, [5], {}]) {
+			expect(parseAmount(value)).toBeUndefined();
+		}
 	});
 });
 
@@ -254,5 +281,39 @@ describe('SgPayNowQr.execute', () => {
 		expect(items).toHaveLength(2);
 		expect(items[0].json.error).toMatch(/API key/);
 		expect(items[1].pairedItem).toEqual({ item: 1 });
+	});
+
+	// Any other key in the JSON makes n8n treat the item as a success and keep it out of the
+	// error output. An error object on the item would work too, but n8n then drops the input fields.
+	it('returns only an error message for failed items, so n8n uses the error output', async () => {
+		const { context } = makeContext(
+			uenParams,
+			{ statusCode: 401, body: { success: false, error: { code: 'UNAUTHORIZED' } } },
+			{ continueOnFail: true },
+		);
+
+		const [[item]] = await node.execute.call(context);
+		expect(Object.keys(item.json)).toEqual(['error']);
+		expect(item.error).toBeUndefined();
+	});
+
+	it('sends an amount mapped as text as a number', async () => {
+		const { context, request } = makeContext({ ...uenParams, amount: '12.50' }, successResponse());
+
+		const [[item]] = await node.execute.call(context);
+		expect(request.mock.calls[0][1].body.amount).toBe(12.5);
+		expect(item.json.error).toBeUndefined();
+	});
+
+	it('explains an unreadable amount without calling the API', async () => {
+		const { context, request } = makeContext(
+			{ ...uenParams, amount: '1,250.00' },
+			successResponse(),
+		);
+
+		const run = node.execute.call(context);
+		await expect(run).rejects.toBeInstanceOf(NodeOperationError);
+		await expect(run).rejects.toThrow(/Amount.*1,250\.00/);
+		expect(request).not.toHaveBeenCalled();
 	});
 });

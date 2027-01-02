@@ -13,6 +13,7 @@ import {
 	buildGenerateBody,
 	DEFAULT_BASE_URL,
 	describeApiError,
+	parseAmount,
 	qrFileName,
 	type ApiErrorBody,
 	type ApiMeta,
@@ -92,10 +93,24 @@ export class SgPayNowQr implements INodeType {
 					);
 				}
 
+				const rawAmount = this.getNodeParameter('amount', i) as unknown;
+				const amount = parseAmount(rawAmount);
+				if (amount === undefined) {
+					throw new NodeOperationError(
+						this.getNode(),
+						`Amount is not a valid number: ${JSON.stringify(rawAmount)}`,
+						{
+							itemIndex: i,
+							description:
+								'Use digits with an optional decimal point, e.g. 1250.00, without commas or currency symbols.',
+						},
+					);
+				}
+
 				const paymentType = this.getNodeParameter('paymentType', i) as PaymentType;
 				const input: GenerateInput = {
 					paymentType,
-					amount: this.getNodeParameter('amount', i) as number,
+					amount,
 					options: this.getNodeParameter('options', i, {}) as GenerateInput['options'],
 				};
 				if (paymentType === 'uen') {
@@ -174,8 +189,9 @@ export class SgPayNowQr implements INodeType {
 						: new NodeApiError(this.getNode(), error as JsonObject, { itemIndex: i });
 
 				if (this.continueOnFail()) {
+					// Only "error": any other key stops n8n from sending the item to the error output
 					returnData.push({
-						json: { error: nodeError.message, description: nodeError.description ?? undefined },
+						json: { error: nodeError.message },
 						pairedItem: { item: i },
 					});
 					continue;

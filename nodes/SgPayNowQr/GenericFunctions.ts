@@ -65,6 +65,19 @@ function compact(value: string | undefined): string {
 	return (value ?? '').replace(/\s+/g, '');
 }
 
+/**
+ * Reads the amount as a number. n8n doesn't convert values mapped with an expression, and
+ * WooCommerce and some sheets store amounts as text, e.g. "12.50". Returns undefined for
+ * anything but plain digits, because guessing at "1,250" could charge the wrong amount.
+ */
+export function parseAmount(value: unknown): number | undefined {
+	if (typeof value === 'number') return Number.isFinite(value) ? value : undefined;
+	if (typeof value !== 'string') return undefined;
+
+	const text = value.trim();
+	return /^(\d+(\.\d*)?|\.\d+)$/.test(text) ? Number(text) : undefined;
+}
+
 /** Maps the node's camelCase parameters to the API's snake_case request body. */
 export function buildGenerateBody(input: GenerateInput): GenerateRequestBody {
 	const body: GenerateRequestBody = {

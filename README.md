@@ -29,7 +29,7 @@ If it doesn't show up on n8n Cloud, check that **Verified community nodes** is t
 | UEN and Merchant Name | For UEN payments. Max 25 characters each. |
 | Mobile Number | Singapore number starting with 8 or 9, with or without `+65` |
 | VPA | For example `+6591234567#GRAB` |
-| Amount (SGD) | 0.01 to 999,999.99. The payer cannot change it. |
+| Amount (SGD) | 0.01 to 999,999.99. The payer cannot change it. Amounts stored as text, such as `"12.50"`, work too, but not with commas or currency symbols. |
 | Options | Reference (letters and numbers only, max 25 characters, shown on the payment), expiry (1 to 24 hours, or never; default 24 hours), QR colour, QR size (200, 300 or 400 px), whether to include the image, and the binary field name |
 
 **Output**
@@ -53,7 +53,7 @@ Example workflows:
 - **Chat bot.** A Telegram Trigger parses an amount, SGPayNowQR generates the QR, and Telegram **Send Photo** sends it back with binary field `data`.
 - **AI Agent tool.** Add **SGPayNowQR Tool** to an AI Agent, so it can generate a QR when asked, for example "make a $25 PayNow QR for invoice INV042". Agents can't pass images, so the agent replies with `image_url`, a link to the QR code image.
 
-Only successful requests count toward your monthly quota. When the quota is used up the node fails with a clear message. Turn on **Continue On Fail** if you want the workflow to carry on regardless.
+Only successful requests count toward your monthly quota. When the quota is used up the node fails with a clear message. To carry on when an item fails, change **On Error** in the node's settings. **Continue (using error output)** sends failed items to a separate output with their input fields and an `error` message.
 
 ## Compatibility
 
